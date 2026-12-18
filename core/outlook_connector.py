@@ -48,7 +48,6 @@ class OutlookConnector:
 
         scopes = [
             "https://graph.microsoft.com/Mail.ReadWrite",
-            "https://graph.microsoft.com/Mail.Send",
             "https://graph.microsoft.com/User.Read"
         ]
 
@@ -107,7 +106,6 @@ class OutlookConnector:
             if accounts:
                 scopes = [
                     "https://graph.microsoft.com/Mail.ReadWrite",
-                    "https://graph.microsoft.com/Mail.Send",
                     "https://graph.microsoft.com/User.Read"
                 ]
                 result = self.app.acquire_token_silent(scopes, account=accounts[0])

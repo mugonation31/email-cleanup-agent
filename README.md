@@ -10,6 +10,26 @@ This is a single-user tool. It is restricted to one Telegram account (yours)
 and one Microsoft mailbox (yours) by configuration, not by any kind of
 multi-tenant design.
 
+## How emails get analyzed
+
+Every email is checked by a rule-based filter first
+(`utils/rule_based_filter.py`) - plain keyword and age checks that make an
+instant delete decision for the obvious cases (mortgage spam, ancient
+social-media notifications, long-expired promotions, and so on), with no
+AI call at all.
+
+Anything the rule-based filter can't decide goes through a LangGraph
+workflow (`core/multi_agent_orchestrator.py`). Four agents run in a fixed
+order, each adding its own analysis to a shared state, followed by a
+decision step that combines all four into the final call:
+
+```
+Document Preservation Agent → Classifier Agent → Spam Detector Agent → Unwanted Agent → Decision step
+```
+
+The order is hard-coded as a sequence of graph edges - there's no planning
+or routing logic that decides what runs or in what order.
+
 ## Results
 
 Used on my own Outlook inbox in October and November 2025. It went from
@@ -45,6 +65,42 @@ added - see below.
   timestamp, proposal id, total/success/failed counts. No email content,
   IDs, or subjects are ever written to it.
 
+## Tech stack
+
+- **Language**: Python 3.12+
+- **Agent orchestration**: [LangGraph](https://github.com/langchain-ai/langgraph)
+  runs the four-agent analysis workflow as a fixed-order state graph;
+  [LangChain core](https://github.com/langchain-ai/langchain) supplies the
+  message types used to build each agent's prompts.
+- **AI model**: OpenAI `gpt-4o-mini`, called through LangChain's
+  `ChatOpenAI` client, for the emails the rule-based filter and each
+  agent's own keyword checks can't resolve on their own.
+- **Email API and sign-in**: Microsoft Graph API (`Mail.ReadWrite`,
+  `User.Read`) for reading and soft-deleting mail, authenticated via MSAL's
+  device-code flow against Azure AD.
+- **Bot interface**: [python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot)
+  for the Telegram commands and proposal/approval messages.
+- **Testing**: Python's built-in `unittest` (with `unittest.mock` for
+  faking Telegram/Graph calls).
+
+## Privacy
+
+What reaches OpenAI, and only for emails that make it past the rule-based
+filter and an agent's own keyword checks (most don't - see "How emails get
+analyzed" above):
+
+- **Subject line** - sent in full, not truncated.
+- **Sender name and email address.**
+- **Whether the email has attachments** (`hasAttachments`) - sent to the
+  Classifier and Document Preservation agents only.
+- **A preview of the body text** - truncated to **300 characters** for the
+  Classifier, Spam Detector, and Unwanted agents, and to **200 characters**
+  for the Document Preservation agent.
+
+The preview itself is Microsoft Graph's own `bodyPreview` field - the tool
+never fetches the full email body from Outlook, from any agent, so nothing
+beyond that preview (and no attachments) can reach OpenAI either way.
+
 ## Setup
 
 1. **Python**: 3.12+ recommended.
@@ -59,7 +115,7 @@ added - see below.
    - Supported account type: personal Microsoft accounts (Hotmail/Outlook.com),
      or "both" if you also want a work/school account.
    - Add a client secret under Certificates & secrets.
-   - Add delegated API permissions: `Mail.ReadWrite`, `Mail.Send`, `User.Read`.
+   - Add delegated API permissions: `Mail.ReadWrite`, `User.Read`.
    - Note the Application (client) ID, client secret, and Directory (tenant) ID.
 
 3. **OpenAI API key**: https://platform.openai.com/api-keys
@@ -107,7 +163,7 @@ the unwanted-email agent, or the full multi-agent orchestrator.
 python -m unittest discover -s tests -v
 ```
 
-16 tests across two files:
+18 tests across three files:
 - `tests/test_telegram_auth.py` - the Telegram access-control rules
   (`telegram_bot/auth.py`): a stranger's Telegram ID cannot trigger any
   command, including on the real bot's handlers, and the configured
@@ -115,6 +171,8 @@ python -m unittest discover -s tests -v
 - `tests/test_send_error.py` - a failed deletion notifies the owner with
   a safe, generic message (never raw exception text, email content, or
   tokens), and the bot keeps running afterward instead of crashing.
+- `tests/test_email_analyzer.py` - "nothing fetched" and "nothing safe to
+  delete" are reported as plain informational messages, not as failures.
 
 ## Project layout
 

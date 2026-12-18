@@ -4,7 +4,7 @@
 # Token cache (contains secrets!)
 token_cache.bin
 
-# Temporary analysis files
+# Temporary analysis files (can contain email content)
 analysis_checkpoint.json
 
 # Virtual environment

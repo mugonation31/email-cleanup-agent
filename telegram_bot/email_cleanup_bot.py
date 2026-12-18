@@ -226,6 +226,22 @@ class EmailCleanupBot:
         except Exception as send_exc:
             print(f"⚠️ Could not send error notification: {type(send_exc).__name__}")
 
+    async def send_info(self, message: str):
+        """
+        Send a plain informational message to the owner - not a failure.
+
+        Use this for expected, non-error outcomes (e.g. "no emails found
+        to delete"). Unlike send_error, the message text is sent as-is and
+        is never framed as a failure.
+        """
+        try:
+            await self.bot.send_message(
+                chat_id=self.chat_id,
+                text=message
+            )
+        except Exception as send_exc:
+            print(f"⚠️ Could not send info notification: {type(send_exc).__name__}")
+
     def parse_except_command(self, command_text):
         """
         Parse /except command to get excluded indices

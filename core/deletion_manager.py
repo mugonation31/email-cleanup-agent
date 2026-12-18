@@ -42,7 +42,6 @@ class DeletionManager:
             if accounts:
                 scopes = [
                     "https://graph.microsoft.com/Mail.ReadWrite",
-                    "https://graph.microsoft.com/Mail.Send",
                     "https://graph.microsoft.com/User.Read"
                 ]
                 result = self.outlook.app.acquire_token_silent(scopes, account=accounts[0])

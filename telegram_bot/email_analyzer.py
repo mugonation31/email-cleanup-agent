@@ -44,7 +44,7 @@ class EmailAnalyzer:
         emails = self.outlook.get_emails(limit=limit, inbox_type=inbox_type)
         
         if not emails:
-            await self.telegram_bot.send_error("❌ No emails fetched from inbox!")
+            await self.telegram_bot.send_info("❌ No emails fetched from inbox!")
             return None
         
         print(f"✅ Fetched {len(emails)} emails")
@@ -64,7 +64,7 @@ class EmailAnalyzer:
         print(f"   👁️ Review needed: {len(review_emails)}")
         
         if not delete_emails:
-            await self.telegram_bot.send_error(
+            await self.telegram_bot.send_info(
                 "✅ No emails found that are safe to delete!\n\n"
                 "All analyzed emails are either:\n"
                 "• Important documents\n"
