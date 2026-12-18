@@ -1,0 +1,47 @@
+# Environment variables
+.env
+
+# Token cache (contains secrets!)
+token_cache.bin
+
+# Temporary analysis files
+analysis_checkpoint.json
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Data files
+data/*
+exports/*
+*.log
+rate_limit_cache.json
+
+# Test files (not needed in repo)
+test_auth.py
+diagnose_permissions.py
+
+# OS
+.DS_Store
+Thumbs.db
+email_backups/
