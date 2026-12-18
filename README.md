@@ -27,8 +27,7 @@ decision step that combines all four into the final call:
 Document Preservation Agent → Classifier Agent → Spam Detector Agent → Unwanted Agent → Decision step
 ```
 
-The order is hard-coded as a sequence of graph edges - there's no planning
-or routing logic that decides what runs or in what order.
+The order is hard-coded as a sequence of graph edges.
 
 ## Results
 
